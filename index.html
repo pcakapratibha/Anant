@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site for Pookie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e8d5f2 0%, #dac5ed 25%, #ccb5e8 50%, #bea5e3 75%, #b095de 100%);
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            position: relative;
+        }
+
+        .message-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .message-container.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .message-container h1 {
+            color: #d81b60;
+            font-size: 3.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .button-container {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 1rem 3rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-yes {
+            background: #d81b60;
+            color: white;
+        }
+
+        .btn-no {
+            background: #f8bbd0;
+            color: #880e4f;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .cute-plea {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            flex-direction: column;
+        }
+
+        .cute-plea.show {
+            display: flex;
+        }
+
+        .cute-plea img {
+            max-width: 500px;
+            max-height: 500px;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .cute-plea h2 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .cute-plea button {
+            padding: 1rem 3rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            background: #d81b60;
+            color: white;
+            cursor: pointer;
+        }
+
+        .gallery {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(135deg, #e8d5f2 0%, #dac5ed 25%, #ccb5e8 50%, #bea5e3 75%, #b095de 100%);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .gallery.show {
+            display: flex;
+        }
+
+        .gallery h1 {
+            color: #d81b60;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.5);
+            animation: heartBeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+        }
+
+        .photo-slider {
+            position: relative;
+            width: 90%;
+            max-width: 800px;
+            height: 650px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-slider img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            object-fit: contain;
+        }
+
+        .slider-controls {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .slider-controls button {
+            padding: 1rem 2rem;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 50px;
+            background: #d81b60;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .slider-controls button:hover {
+            transform: scale(1.1);
+        }
+
+        .photo-counter {
+            color: #d81b60;
+            font-size: 1.2rem;
+            margin-top: 1rem;
+            font-weight: bold;
+        }
+
+        .flower-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 2;
+        }
+
+        .flower {
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.8s ease;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+
+        .flower.moved {
+            transform: translateX(var(--move-x)) translateY(var(--move-y)) rotate(var(--rotate)) !important;
+        }
+
+        .flower:hover {
+            animation: spin 1s ease-in-out;
+            z-index: 100;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+            50% {
+                transform: rotate(180deg) scale(1.4);
+            }
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message-container h1 {
+                font-size: 2rem;
+            }
+
+            .cute-plea h2 {
+                font-size: 2rem;
+                padding: 0 1rem;
+            }
+
+            .cute-plea img {
+                max-width: 90%;
+                max-height: 300px;
+            }
+
+            .gallery h1 {
+                font-size: 2rem;
+                padding: 0 1rem;
+            }
+
+            .photo-slider {
+                width: 90%;
+                height: 400px;
+            }
+
+            .slider-controls button {
+                padding: 0.8rem 1.5rem;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="message-container" id="messageContainer">
+        <h1>Will you be my valentine ?</h1>
+        <div class="button-container">
+            <button class="btn btn-yes" onclick="handleYes()">YESS!</button>
+            <button class="btn btn-no" id="noButton" onclick="handleNo()">NO :(</button>
+        </div>
+    </div>
+    <div class="flower-container" id="flowerContainer"></div>
+
+    <div class="cute-plea" id="cutePlea">
+        <h2>🥺 Pookie Please! 🥺</h2>
+        <h2>Pretty please with flowers on top? 💐</h2>
+        <button onclick="reconsider()">Okay fine, YES! 💕</button>
+    </div>
+
+    <div class="gallery" id="gallery">
+        <h1>❤️ Yayyyyyyy! My coochiepie ❤️</h1>
+        <div class="photo-slider">
+            <img id="galleryImage" src="" alt="Our memories">
+        </div>
+        <div class="slider-controls">
+            <button onclick="previousPhoto()">← Previous</button>
+            <button onclick="nextPhoto()">Next →</button>
+        </div>
+        <div class="photo-counter" id="photoCounter"></div>
+    </div>
+
+    <script>
+        const flowerImages = [
+            'flower_1.png',
+            'flower_2.png',
+            'flower_3.png',
+            'flower_4.png',
+            'flower_5.png',
+            'flower_6.png'
+        ];
+
+        const galleryPhotos = [
+            '72bcc887-0093-40a9-a2e5-60b2ecdb9479.JPG',
+            'efdf90fc-c167-4830-a8da-b374617fbf43.JPG',
+            '8faac110-8b32-4811-aa4e-17a7d2c80fe0.JPG',
+            '407a534d-df47-40e4-9610-123646805743.JPG',
+            'a97f1ed5-085b-4535-9c9c-d98fa72dfb21.JPG',
+            '3f57a13c-956f-4895-8db4-eeadca1cfdf3.JPG'
+        ];
+
+        const container = document.getElementById('flowerContainer');
+        const messageContainer = document.getElementById('messageContainer');
+
+        const cols = 10;
+        const rows = 7;
+        const flowerSize = 120;
+        let revealed = false;
+        let currentPhotoIndex = 0;
+
+        function getRandomRotation() {
+            return Math.random() * 360;
+        }
+
+        function revealMessage() {
+            if (revealed) return;
+            revealed = true;
+
+            const flowers = document.querySelectorAll('.flower');
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+
+            flowers.forEach(flower => {
+                const rect = flower.getBoundingClientRect();
+                const flowerCenterX = rect.left + rect.width / 2;
+                const flowerCenterY = rect.top + rect.height / 2;
+
+                const deltaX = flowerCenterX - centerX;
+                const deltaY = flowerCenterY - centerY;
+
+                const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                const moveDistance = window.innerWidth * 0.8;
+
+                const moveX = (deltaX / distance) * moveDistance;
+                const moveY = (deltaY / distance) * moveDistance;
+
+                flower.style.setProperty('--move-x', `${moveX}px`);
+                flower.style.setProperty('--move-y', `${moveY}px`);
+                flower.style.setProperty('--rotate', `${getRandomRotation()}deg`);
+                flower.classList.add('moved');
+            });
+
+            setTimeout(() => {
+                messageContainer.classList.add('show');
+            }, 500);
+        }
+
+        function handleYes() {
+            showGallery();
+        }
+
+        function handleNo() {
+            document.getElementById('cutePlea').classList.add('show');
+        }
+
+        function reconsider() {
+            document.getElementById('cutePlea').classList.remove('show');
+            handleYes();
+        }
+
+        function showGallery() {
+            document.getElementById('gallery').classList.add('show');
+            updatePhoto();
+        }
+
+        function updatePhoto() {
+            const galleryImage = document.getElementById('galleryImage');
+            const photoCounter = document.getElementById('photoCounter');
+
+            galleryImage.src = galleryPhotos[currentPhotoIndex];
+            photoCounter.textContent = `${currentPhotoIndex + 1} / ${galleryPhotos.length}`;
+        }
+
+        function nextPhoto() {
+            currentPhotoIndex = (currentPhotoIndex + 1) % galleryPhotos.length;
+            updatePhoto();
+        }
+
+        function previousPhoto() {
+            currentPhotoIndex = (currentPhotoIndex - 1 + galleryPhotos.length) % galleryPhotos.length;
+            updatePhoto();
+        }
+
+        // Keyboard navigation for gallery
+        document.addEventListener('keydown', function(e) {
+            const gallery = document.getElementById('gallery');
+            if (gallery.classList.contains('show')) {
+                if (e.key === 'ArrowRight') {
+                    nextPhoto();
+                } else if (e.key === 'ArrowLeft') {
+                    previousPhoto();
+                }
+            }
+        });
+
+        // Make NO button run away
+        const noButton = document.getElementById('noButton');
+        let noButtonClicks = 0;
+
+        noButton.addEventListener('mouseenter', function() {
+            if (noButtonClicks < 3) {
+                const container = messageContainer;
+                const containerRect = container.getBoundingClientRect();
+                const buttonRect = noButton.getBoundingClientRect();
+
+                // Calculate safe boundaries
+                const maxX = window.innerWidth - buttonRect.width - 50;
+                const maxY = window.innerHeight - buttonRect.height - 50;
+
+                // Generate random position
+                let newX = Math.random() * maxX;
+                let newY = Math.random() * maxY;
+
+                // Make sure it's far from current position
+                const currentX = buttonRect.left;
+                const currentY = buttonRect.top;
+                const minDistance = 200;
+
+                while (Math.abs(newX - currentX) < minDistance && Math.abs(newY - currentY) < minDistance) {
+                    newX = Math.random() * maxX;
+                    newY = Math.random() * maxY;
+                }
+
+                noButton.style.position = 'fixed';
+                noButton.style.left = newX + 'px';
+                noButton.style.top = newY + 'px';
+            }
+        });
+
+        noButton.addEventListener('click', function() {
+            noButtonClicks++;
+            if (noButtonClicks >= 3) {
+                handleNo();
+            }
+        });
+
+        for (let row = 0; row < rows; row++) {
+            for (let col = 0; col < cols; col++) {
+                const flower = document.createElement('img');
+                const randomFlower = flowerImages[Math.floor(Math.random() * flowerImages.length)];
+                const rotation = getRandomRotation();
+
+                const left = (col / (cols - 1)) * 100;
+                const top = (row / (rows - 1)) * 100;
+
+                flower.src = randomFlower;
+                flower.alt = 'Flower';
+                flower.className = 'flower';
+                flower.style.width = `${flowerSize}px`;
+                flower.style.height = `${flowerSize}px`;
+                flower.style.left = `calc(${left}% - ${flowerSize/2}px)`;
+                flower.style.top = `calc(${top}% - ${flowerSize/2}px)`;
+                flower.style.transform = `rotate(${rotation}deg)`;
+
+                flower.addEventListener('click', revealMessage);
+
+                container.appendChild(flower);
+            }
+        }
+    </script>
+</body>
+</html>
